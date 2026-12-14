@@ -18,7 +18,7 @@ They report and propose; they change code only when you ask. Prices and limits c
 
 ## The full kit
 
-The paid Agent Cost Kit adds a step-by-step cost audit, an effort and model test that checks quality before you switch, a finder for work that can move to the 50%-off Batch API, tool-result and context slimming, cost guards with budget alerts, a cache lifetime simulator and a playbook with a worked example. [link to be added]
+The paid Agent Cost Kit adds a step-by-step cost audit, an effort and model test that checks quality before you switch, a finder for work that can move to the 50%-off Batch API, tool-result and context slimming, cost guards with budget alerts, a cache lifetime simulator and a playbook with a worked example. It is not on sale yet.
 
 ## License
 

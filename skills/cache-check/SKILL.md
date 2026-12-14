@@ -11,9 +11,15 @@ Find the places where a Claude API integration pays full price for tokens it has
 
 Search the repo for Claude API requests:
 
-- Python: `messages.create`, `messages.stream`, `beta.messages`
-- TypeScript: `messages.create(`, `messages.stream(`
+- Python, TypeScript, Ruby: `messages.create`, `messages.stream`, `beta.messages`, `tool_runner`
+- Go: `Messages.New(`, `Messages.NewStreaming(`
+- Java and Kotlin: `messages().create(`, `messages().createStreaming(`
+- C#: `Messages.Create(`, `Messages.CreateStreaming(`
+- PHP: `messages->create(`
 - Raw HTTP: `/v1/messages`
+- Cloud and wrappers: Bedrock `InvokeModel` or `Converse` with an `anthropic.` model id, Vertex `rawPredict` with a `claude-` model, LangChain `ChatAnthropic`, LiteLLM `anthropic/` models
+
+If nothing matches, search for the model names (`claude-`) and follow them to the call.
 
 List each call site with its file and line, and what it is for.
 
@@ -31,8 +37,9 @@ For every call, answer each question with the evidence (file:line).
    Move the changing part into the latest user message, after the cached prefix.
 3. **Is the cached prefix long enough?** Each model has a minimum cacheable length (from 512 to 4,096 tokens depending on the model; check the prompt caching docs). Shorter prefixes are not cached and no error is raised.
 4. **Does the tool list or system prompt change mid-conversation?** Adding or removing a tool, or editing the system prompt, invalidates everything after it. Prefer a fixed tool list and add instructions as a new message.
-5. **Do requests that share a prefix arrive within the cache lifetime?** The default lifetime is 5 minutes from the start of the last request that read or wrote it. If the same prompt is used less often than that, either it rarely hits, or a longer lifetime (1 hour) may pay off. The longer lifetime costs more to write, so it only helps when the gaps are between 5 and 60 minutes.
-6. **Is the result checked?** Look for code that logs `usage.cache_read_input_tokens` and `usage.cache_creation_input_tokens`. Without it nobody can tell whether caching works.
+5. **Do requests that share a prefix arrive within the cache lifetime?** The default lifetime is 5 minutes from the start of the last request that read or wrote it. If the same prompt is used less often than that, either it rarely hits, or a longer lifetime (1 hour) may pay off. A 1-hour write costs 2x the input price against 1.25x for a 5-minute write, so it only helps when the gaps are between 5 and 60 minutes and the prefix is read often enough to cover the extra write cost.
+6. **Does one turn add more than 20 content blocks?** Each cache breakpoint looks back at most 20 blocks for an earlier cache entry. A run of consecutive tool calls counts as one block, and so does a run of tool results, but a turn that adds more than 20 other blocks (a long sequential tool loop, many text or image blocks) pushes the previous entry out of reach, and every request rewrites the whole conversation. In agent loops, look for `cache_creation_input_tokens` close to the full conversation size on every request. Fix: add a breakpoint every 15 or so blocks in long turns.
+7. **Is the result checked?** Look for code that logs `usage.cache_read_input_tokens` and `usage.cache_creation_input_tokens`. Without it nobody can tell whether caching works.
 
 ## 3. Report
 
